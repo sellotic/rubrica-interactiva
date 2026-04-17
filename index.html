@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rúbrica Evaluativa Interactiva</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .selected-cell {
+            background-color: #eff6ff;
+            border: 2px solid #3b82f6 !important;
+            color: #1e40af;
+        }
+        @media print {
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div id="rubric-container" class="max-w-6xl mx-auto bg-white p-6 md:p-10 rounded-2xl shadow-sm border border-gray-100">
+        
+        <!-- Header Inputs -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-gray-400 uppercase flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Nombre del Estudiante
+                </label>
+                <input type="text" id="studentName" placeholder="Nombre completo" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+            </div>
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-gray-400 uppercase flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M8 7h6"/><path d="M8 11h8"/></svg>
+                    Carrera / Programa
+                </label>
+                <input type="text" id="program" placeholder="Carrera" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+            </div>
+        </div>
+
+        <!-- Main Title -->
+        <div class="text-center mb-12">
+            <div class="bg-blue-600 text-white p-3 rounded-xl inline-flex mb-4 shadow-lg shadow-blue-200">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M15 2H9a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1Z"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+            </div>
+            <h1 class="text-3xl font-bold text-slate-800">Rúbrica Evaluativa Interactiva</h1>
+            <p class="text-slate-500 mt-1 font-semibold uppercase tracking-wide text-sm">EVIDENCIA 1 – Ecosistema Digital Google</p>
+            <div class="h-1 w-16 bg-blue-500 mx-auto mt-4 rounded-full"></div>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Rubric Table -->
+            <div class="flex-grow overflow-x-auto">
+                <table class="w-full border-collapse">
+                    <thead>
+                        <tr class="text-left text-xs font-bold text-gray-400 uppercase tracking-wider">
+                            <th class="p-4 border-b">Criterio</th>
+                            <th class="p-4 border-b">Logrado (5)</th>
+                            <th class="p-4 border-b">Medio (3)</th>
+                            <th class="p-4 border-b">No (1)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rubric-body">
+                        <!-- Content will be injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Results Sidebar -->
+            <div class="lg:w-80 space-y-6">
+                <div class="bg-white border border-gray-100 rounded-2xl p-6 shadow-xl shadow-gray-100 sticky top-8">
+                    <div class="flex items-center gap-2 mb-6 text-blue-600 font-bold">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                        Resultados
+                    </div>
+
+                    <div class="bg-gray-50 rounded-xl p-4 mb-4 text-center border border-gray-100">
+                        <p class="text-xs font-bold text-gray-400 uppercase mb-1">Puntaje Total</p>
+                        <p class="text-3xl font-bold text-slate-800"><span id="totalPoints">0</span> <span class="text-gray-300 font-normal">/ 20</span></p>
+                    </div>
+
+                    <div class="bg-blue-600 rounded-xl p-6 mb-6 text-center text-white shadow-lg shadow-blue-100 transition-all duration-500 overflow-hidden relative">
+                        <p class="text-xs font-bold opacity-80 uppercase mb-1 relative z-10">Nota Final (Escala CL)</p>
+                        <p class="text-5xl font-black relative z-10" id="finalGrade">1.0</p>
+                        <div class="absolute -right-4 -bottom-4 opacity-10">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        </div>
+                    </div>
+
+                    <div id="statusMessage" class="text-center text-sm text-gray-400 italic mb-6">
+                        Esperando evaluación...
+                    </div>
+
+                    <div class="space-y-3 no-print">
+                        <button id="downloadBtn" disabled class="w-full py-3 px-4 bg-gray-100 text-gray-400 font-bold rounded-xl flex items-center justify-center gap-2 cursor-not-allowed transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                            Descargar JPG
+                        </button>
+                        <button id="resetBtn" class="w-full py-3 px-4 bg-white border border-gray-200 text-gray-600 font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-gray-50 transition-all active:scale-95">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                            Reiniciar
+                        </button>
+                    </div>
+
+                    <p id="warningText" class="mt-4 text-[10px] text-red-400 font-medium leading-tight">
+                        * Complete nombre, carrera y todos los criterios para descargar.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const criteriaData = [
+            {
+                id: 1,
+                title: "1. Organización del portafolio en Drive",
+                desc5: "Carpeta correctamente creada con la ruta solicitada, incluye subcarpeta de Evidencia 1, documento con capturas y accesos correctos.",
+                desc3: "Carpeta creada con errores menores en nombre o estructura; incluye documento con capturas parciales.",
+                desc1: "No se creó carpeta o está desorganizada; faltan evidencias visuales o acceso restringido."
+            },
+            {
+                id: 2,
+                title: "2. Firma institucional en Gmail",
+                desc5: "Firma personalizada creada e insertada: nombre completo, carrera, facultad y universidad.",
+                desc3: "Firma creada con algunos datos incompletos o formato poco claro.",
+                desc1: "No se creó firma o es irrelevante."
+            },
+            {
+                id: 3,
+                title: "3. Google Calendar",
+                desc5: "Calendario creado con al menos 3 eventos relevantes, bien titulados y con notificaciones.",
+                desc3: "Calendario creado pero con menos de 3 eventos o sin notificaciones.",
+                desc1: "No se creó el calendario o está vacío/incompleto."
+            },
+            {
+                id: 4,
+                title: "4. Evidencias visuales",
+                desc5: "Se incluyen capturas claras de portafolio de evidencias en Drive, firma en Gmail y eventos de calendario.",
+                desc3: "Faltan capturas de algún elemento o no son completamente legibles.",
+                desc1: "No se incluyen capturas o no corresponden a lo solicitado."
+            }
+        ];
+
+        let scores = { 1: null, 2: null, 3: null, 4: null };
+
+        const rubricBody = document.getElementById('rubric-body');
+        const totalPointsEl = document.getElementById('totalPoints');
+        const finalGradeEl = document.getElementById('finalGrade');
+        const statusMessage = document.getElementById('statusMessage');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const warningText = document.getElementById('warningText');
+        const studentInput = document.getElementById('studentName');
+        const programInput = document.getElementById('program');
+
+        function initRubric() {
+            rubricBody.innerHTML = '';
+            criteriaData.forEach(criterion => {
+                const tr = document.createElement('tr');
+                tr.className = "group";
+                tr.innerHTML = `
+                    <td class="p-4 border-b border-gray-100 font-bold text-slate-700 text-sm w-1/4">${criterion.title}</td>
+                    <td onclick="setScore(${criterion.id}, 5, this)" class="p-4 border-b border-gray-100 text-xs text-slate-600 cursor-pointer hover:bg-gray-50 transition-colors border-l border-r">${criterion.desc5}</td>
+                    <td onclick="setScore(${criterion.id}, 3, this)" class="p-4 border-b border-gray-100 text-xs text-slate-600 cursor-pointer hover:bg-gray-50 transition-colors border-r">${criterion.desc3}</td>
+                    <td onclick="setScore(${criterion.id}, 1, this)" class="p-4 border-b border-gray-100 text-xs text-slate-600 cursor-pointer hover:bg-gray-50 transition-colors">${criterion.desc1}</td>
+                `;
+                rubricBody.appendChild(tr);
+            });
+        }
+
+        window.setScore = function(criterionId, score, element) {
+            const rowCells = element.parentElement.querySelectorAll('td');
+            rowCells.forEach(cell => cell.classList.remove('selected-cell'));
+            element.classList.add('selected-cell');
+            scores[criterionId] = score;
+            calculateResults();
+        };
+
+        function calculateResults() {
+            let total = 0;
+            let completedCount = 0;
+            
+            Object.values(scores).forEach(val => {
+                if (val !== null) {
+                    total += val;
+                    completedCount++;
+                }
+            });
+
+            totalPointsEl.innerText = total;
+            
+            // Escala 1.0 a 7.0
+            const maxPoints = 20; 
+            let grade = (total * 6 / maxPoints) + 1;
+            finalGradeEl.innerText = grade.toFixed(1);
+
+            checkReadyToDownload(completedCount);
+        }
+
+        function checkReadyToDownload(completedCount) {
+            const isNameFilled = studentInput.value.trim() !== "";
+            const isProgramFilled = programInput.value.trim() !== "";
+            const isRubricComplete = completedCount === 4;
+
+            if (isNameFilled && isProgramFilled && isRubricComplete) {
+                downloadBtn.disabled = false;
+                downloadBtn.classList.remove('bg-gray-100', 'text-gray-400', 'cursor-not-allowed');
+                downloadBtn.classList.add('bg-blue-600', 'text-white', 'hover:bg-blue-700', 'shadow-lg', 'shadow-blue-200');
+                statusMessage.innerText = "Evaluación Completa";
+                statusMessage.classList.add('text-green-500', 'font-bold');
+                warningText.classList.add('hidden');
+            } else {
+                downloadBtn.disabled = true;
+                downloadBtn.classList.add('bg-gray-100', 'text-gray-400', 'cursor-not-allowed');
+                downloadBtn.classList.remove('bg-blue-600', 'text-white', 'hover:bg-blue-700', 'shadow-lg');
+                statusMessage.innerText = "Esperando evaluación...";
+                statusMessage.classList.remove('text-green-500', 'font-bold');
+                warningText.classList.remove('hidden');
+            }
+        }
+
+        studentInput.addEventListener('input', calculateResults);
+        programInput.addEventListener('input', calculateResults);
+
+        resetBtn.addEventListener('click', () => {
+            scores = { 1: null, 2: null, 3: null, 4: null };
+            studentInput.value = '';
+            programInput.value = '';
+            document.querySelectorAll('.selected-cell').forEach(cell => cell.classList.remove('selected-cell'));
+            calculateResults();
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            const container = document.getElementById('rubric-container');
+            const originalBorder = container.style.border;
+            container.style.border = "none";
+            
+            html2canvas(container, {
+                scale: 2,
+                backgroundColor: "#ffffff",
+                logging: false,
+                useCORS: true
+            }).then(canvas => {
+                const link = document.createElement('a');
+                const name = studentInput.value.replace(/\s+/g, '_') || 'rubrica';
+                link.download = `Rubrica_${name}.jpg`;
+                link.href = canvas.toDataURL('image/jpeg', 0.9);
+                link.click();
+                container.style.border = originalBorder;
+            });
+        });
+
+        initRubric();
+    </script>
+</body>
+</html>
